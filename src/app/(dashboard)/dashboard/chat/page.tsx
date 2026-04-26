@@ -1,8 +1,16 @@
 import { getAgents } from "@/lib/vps/agents";
+import { AGENTS } from "@/lib/agents";
 import { ChatWindow } from "@/components/chat/chat-window";
 
+export const dynamic = "force-dynamic";
+
 export default async function ChatPage() {
-  const agents = await getAgents();
+  let agents = AGENTS;
+  try {
+    agents = await getAgents();
+  } catch (err) {
+    console.error("[ChatPage] getAgents falhou:", err);
+  }
 
   return (
     <div className="flex h-full flex-1 flex-col gap-4 p-6">
