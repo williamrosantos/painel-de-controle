@@ -1,28 +1,68 @@
-import { execFile } from "child_process";
-import { promisify } from "util";
-import path from "path";
-import os from "os";
+import { Client } from "ssh2";
 
-const exec = promisify(execFile);
-
-function buildSshArgs(): string[] {
-  const rawKey =
-    process.env.VPS_SSH_KEY_PATH ?? path.join(os.homedir(), ".ssh", "id_rsa");
-  const keyPath = rawKey.replace(/^~/, os.homedir());
-
-  return [
-    "-o", "StrictHostKeyChecking=no",
-    "-o", "BatchMode=yes",
-    "-o", `ConnectTimeout=${process.env.VPS_SSH_TIMEOUT ?? "5"}`,
-    "-i", keyPath,
-    "-p", process.env.VPS_PORT ?? "22",
-  ];
+interface SshConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  readyTimeout: number;
 }
 
-export async function sshExec(command: string): Promise<string> {
-  const target = `${process.env.VPS_USER}@${process.env.VPS_HOST}`;
-  const { stdout } = await exec("ssh", [...buildSshArgs(), target, command]);
-  return stdout;
+function getConfig(): SshConfig {
+  const host = process.env.VPS_HOST;
+  const username = process.env.VPS_USER;
+  const password = process.env.VPS_PASSWORD;
+
+  if (!host || !username || !password) {
+    throw new Error("VPS_HOST, VPS_USER e VPS_PASSWORD são obrigatórios");
+  }
+
+  return {
+    host,
+    port: parseInt(process.env.VPS_PORT ?? "22", 10),
+    username,
+    password,
+    readyTimeout: parseInt(process.env.VPS_SSH_TIMEOUT ?? "5", 10) * 1000,
+  };
+}
+
+export function sshExec(command: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const conn = new Client();
+    let stdout = "";
+    let stderr = "";
+
+    conn.on("ready", () => {
+      conn.exec(command, (err, stream) => {
+        if (err) {
+          conn.end();
+          return reject(err);
+        }
+
+        stream.on("close", (code: number) => {
+          conn.end();
+          if (code !== 0) {
+            reject(
+              new Error(`Comando SSH encerrou com código ${code}: ${stderr}`),
+            );
+          } else {
+            resolve(stdout);
+          }
+        });
+
+        stream.on("data", (data: Buffer) => {
+          stdout += data.toString();
+        });
+
+        stream.stderr.on("data", (data: Buffer) => {
+          stderr += data.toString();
+        });
+      });
+    });
+
+    conn.on("error", reject);
+    conn.connect(getConfig());
+  });
 }
 
 export async function sshReadJson<T>(remotePath: string): Promise<T> {

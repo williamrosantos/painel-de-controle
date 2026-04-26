@@ -25,8 +25,10 @@ export interface VpsMetrics {
   diskTotalGb: number;
 }
 
-export interface OpenRouterUsage {
-  usageUsd: number;
-  limitUsd: number | null;
+export interface ProviderUsage {
+  provider: string;
   label: string;
+  usageUsd: number;
+  limitUsd?: number | null;
 }
+

@@ -30,31 +30,39 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 
 ### 2.2 Ponte VPS → PC ✅
 > Concluído em 25/04/2026
-- [x] Implementar `lib/vps/ssh.ts` com `sshExec` e `sshReadJson` via ssh CLI nativo
+- [x] `lib/vps/ssh.ts` reescrito com pacote `ssh2` (auth por senha via `VPS_PASSWORD`)
 - [x] `lib/vps/agents.ts` com 3 níveis de fallback: VPS → local → memória
 - [x] GET `/api/agents` protegido por JWT
 
 ### 2.3 Dashboard de Custos & VPS ✅
 > Concluído em 25/04/2026
-- [x] Métricas de CPU/RAM/Disco da VPS via SSH (`/proc/stat`, `free`, `df`)
-- [x] Gastos de tokens via OpenRouter API (`/api/v1/auth/key`)
-- [x] Dashboard principal com 6 MetricCards (agentes + VPS + OpenRouter)
+- [x] Métricas de CPU/RAM/Disco via SSH (auth por senha, pacote `ssh2`)
+- [x] Dashboard em 3 seções: Agentes / VPS / Custos IA
+- [x] Custos IA por provider (OpenRouter) + card Total + Anthropic (link estático)
 - [x] GET `/api/vps` e GET `/api/openrouter` protegidos por JWT
-- [x] Fallback gracioso quando VPS ou API key não configurados
+- [x] Fallback gracioso quando VPS ou API keys não configurados
 
-### 2.4 Kanban TaskFlow
+### 2.4 Multi-VPS & Multi-provider (planejado)
+> Pré-requisito: ter uma segunda VPS ativa (Oracle Cloud ou similar)
+- [ ] Variáveis numeradas: `VPS_1_*`, `VPS_2_*` com auth por senha ou chave SSH
+- [ ] `vps/config.ts` escaneia env e monta lista de servidores
+- [ ] Dashboard: card compacto por VPS (CPU + RAM + Disco em um card)
+- [ ] Adicionar novo provider de custo IA: criar adapter em `lib/providers/<nome>.ts`
+  implementando `ProviderUsage`, registrar em `lib/providers/index.ts`
+
+### 2.5 Kanban TaskFlow
 - [ ] Tipo `Task` com origem (`agent: "sentinela" | "thor" | "picoclaw"`)
 - [ ] UI Kanban 3 colunas: **A Fazer → Em Andamento → Concluído**
 - [ ] Cards com identificação do agente responsável
 - [ ] Drag-and-drop com `@dnd-kit/core`
 - [ ] Fonte de dados: `tasks.json` via `OPENCLAW_DIR`
 
-### 2.5 Web Chat Integrado
+### 2.6 Web Chat Integrado
 - [ ] Seletor de agente (Thor / Sentinela / PicoClaw)
 - [ ] Componente de chat em tempo real no painel
 - [ ] Integração com API do OpenClaw na VPS
 
-### 2.6 Editor de "Almas"
+### 2.7 Editor de "Almas"
 - [ ] Tela para editar `SOUL.md` e arquivos de configuração dos agentes
 - [ ] Leitura e escrita via SFTP/SSH ou API na VPS
 - [ ] Preview do prompt em tempo real

@@ -1,15 +1,14 @@
-import type { OpenRouterUsage } from "@/types";
+import type { ProviderUsage } from "@/types";
 
 interface OpenRouterKeyResponse {
   data: {
     label: string;
     usage: number;
     limit: number | null;
-    is_free_tier: boolean;
   };
 }
 
-export async function getOpenRouterUsage(): Promise<OpenRouterUsage> {
+export async function getOpenRouterUsage(): Promise<ProviderUsage> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     throw new Error("OPENROUTER_API_KEY not configured");
@@ -26,8 +25,9 @@ export async function getOpenRouterUsage(): Promise<OpenRouterUsage> {
 
   const json: OpenRouterKeyResponse = await res.json();
   return {
+    provider: "openrouter",
+    label: "OpenRouter",
     usageUsd: json.data.usage,
     limitUsd: json.data.limit,
-    label: json.data.label,
   };
 }
