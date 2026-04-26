@@ -13,6 +13,8 @@ export interface VpsProfile {
   openclawApiUrl?: string;
   /** Agent IDs that live on this VPS. Empty = catch-all (matches any unassigned agent). */
   agents: string[];
+  /** Backend do agente: "openclaw" | "hermes" | "auto" (padrão). */
+  backend: "openclaw" | "hermes" | "auto";
 }
 
 function expandHome(p: string): string {
@@ -42,6 +44,7 @@ export function getVpsProfiles(): VpsProfile[] {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
+      backend: (process.env[`VPS_${i}_BACKEND`] ?? "auto") as VpsProfile["backend"],
     });
   }
 
@@ -60,6 +63,7 @@ export function getVpsProfiles(): VpsProfile[] {
       openclawDir: process.env.VPS_OPENCLAW_DIR ?? "/root/.openclaw",
       openclawApiUrl: process.env.VPS_OPENCLAW_API_URL,
       agents: [],
+      backend: (process.env.VPS_BACKEND ?? "auto") as VpsProfile["backend"],
     });
   }
 
