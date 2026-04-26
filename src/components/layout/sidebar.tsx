@@ -1,4 +1,4 @@
-import { LayoutDashboard, Bot, KanbanSquare, Building2, Settings } from "lucide-react";
+import { LayoutDashboard, Bot, KanbanSquare, MessageSquare, Building2, Settings } from "lucide-react";
 import { NavLink } from "./nav-link";
 import { Separator } from "@/components/ui/separator";
 
@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Visão Geral", icon: <LayoutDashboard size={16} /> },
   { href: "/dashboard/agents", label: "Agentes", icon: <Bot size={16} /> },
   { href: "/dashboard/tasks", label: "Tarefas", icon: <KanbanSquare size={16} /> },
+  { href: "/dashboard/chat", label: "Chat", icon: <MessageSquare size={16} /> },
   { href: "/dashboard/office", label: "Escritório 3D", icon: <Building2 size={16} /> },
   { href: "/dashboard/settings", label: "Configurações", icon: <Settings size={16} /> },
 ];

@@ -43,3 +43,19 @@ export interface ProviderUsage {
   limitUsd?: number | null;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  timestamp: string;
+}
+
+export interface Conversation {
+  id: string;
+  agentId: string;
+  agentName: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+

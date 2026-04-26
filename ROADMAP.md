@@ -61,10 +61,14 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [x] Drag entre colunas → atualiza local + PATCH; reordenação dentro da coluna com `arrayMove`
 - [x] Link "Tarefas" no sidebar (ícone `KanbanSquare`)
 
-### 2.6 Web Chat Integrado
-- [ ] Seletor de agente (Thor / Sentinela / PicoClaw)
-- [ ] Componente de chat em tempo real no painel
-- [ ] Integração com API do OpenClaw na VPS
+### 2.6 Web Chat Integrado ✅
+> Concluído em 26/04/2026
+- [x] Seletor de agente (Thor / Sentinela / PicoClaw)
+- [x] Componente de chat em tempo real no painel
+- [x] Integração com API do OpenClaw na VPS (`VPS_OPENCLAW_API_URL`)
+- [x] Histórico persistido em `{OPENCLAW_DIR}/conversations/`
+- [x] Fallback mock quando VPS não configurada
+- [x] Link "Chat" no sidebar (ícone `MessageSquare`)
 
 ### 2.7 Editor de "Almas"
 - [ ] Tela para editar `SOUL.md` e arquivos de configuração dos agentes
