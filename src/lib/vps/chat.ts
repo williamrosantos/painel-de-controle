@@ -1,6 +1,7 @@
 import path from "path";
 import fs from "fs";
 import { randomUUID } from "crypto";
+import { getVpsForAgent } from "./config";
 import type { ChatMessage, Conversation } from "@/types";
 
 function conversationsDir(): string {
@@ -27,10 +28,11 @@ function saveConversation(conv: Conversation): void {
 }
 
 async function getAgentResponse(agentId: string, message: string): Promise<string> {
-  const apiUrl = process.env.VPS_OPENCLAW_API_URL;
-  if (apiUrl) {
+  const profile = getVpsForAgent(agentId);
+
+  if (profile?.openclawApiUrl) {
     try {
-      const res = await fetch(`${apiUrl}/chat`, {
+      const res = await fetch(`${profile.openclawApiUrl}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agent: agentId, message }),
@@ -42,11 +44,15 @@ async function getAgentResponse(agentId: string, message: string): Promise<strin
       }
       return `[${agentId}] OpenClaw API retornou ${res.status}.`;
     } catch {
-      return `[${agentId}] OpenClaw API não respondeu (${apiUrl}).`;
+      return `[${agentId}] OpenClaw API não respondeu (${profile.openclawApiUrl}).`;
     }
   }
 
-  return `[${agentId} — modo simulado] Recebi: "${message}"\n\nConfigure VPS_OPENCLAW_API_URL para conectar ao agente real.`;
+  const hint = profile
+    ? `VPS_${profile.id}_OPENCLAW_API_URL`
+    : "VPS_1_OPENCLAW_API_URL";
+
+  return `[${agentId} — modo simulado] Recebi: "${message}"\n\nConfigure ${hint} para conectar ao agente real.`;
 }
 
 export async function sendMessage(

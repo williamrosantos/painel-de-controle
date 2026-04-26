@@ -1,6 +1,8 @@
 import path from "path";
 import fs from "fs";
-import { sshExec, sshReadJson } from "./ssh";
+import { sshExecOnProfile, sshReadJsonOnProfile } from "./ssh";
+import { getVpsProfiles } from "./config";
+import type { VpsProfile } from "./config";
 import { AGENTS } from "@/lib/agents";
 import type { Agent, AgentStatus, Task, TaskStatus } from "@/types";
 
@@ -61,33 +63,36 @@ async function fromLocalDir(): Promise<Agent[]> {
   });
 }
 
+async function fromVpsProfile(profile: VpsProfile): Promise<Agent[]> {
+  const listing = await sshExecOnProfile(
+    `ls '${profile.openclawDir}/agents/'*.json 2>/dev/null || true`,
+    profile,
+  );
+  const files = listing.trim().split("\n").filter(Boolean);
+  return Promise.all(
+    files.map((file) => sshReadJsonOnProfile<VpsAgent>(file, profile).then(normalize)),
+  );
+}
+
 export async function getAgents(): Promise<Agent[]> {
-  const vpsReady = !!(process.env.VPS_HOST && process.env.VPS_USER);
+  const profiles = getVpsProfiles();
 
-  if (!vpsReady) {
-    try {
-      return await fromLocalDir();
-    } catch {
-      return AGENTS;
-    }
+  if (profiles.length === 0) {
+    return fromLocalDir().catch(() => AGENTS);
   }
 
-  try {
-    const baseDir = process.env.VPS_OPENCLAW_DIR ?? "/opt/openclaw";
-    const listing = await sshExec(
-      `ls '${baseDir}/agents/'*.json 2>/dev/null || true`,
-    );
-    const files = listing.trim().split("\n").filter(Boolean);
-    const agents = await Promise.all(
-      files.map((file) => sshReadJson<VpsAgent>(file).then(normalize)),
-    );
-    return agents;
-  } catch (err) {
-    console.error("[VPS] SSH read failed, using local fallback:", err);
-    try {
-      return await fromLocalDir();
-    } catch {
-      return AGENTS;
-    }
-  }
+  const results = await Promise.all(
+    profiles.map((p) =>
+      fromVpsProfile(p).catch((err) => {
+        console.error(`[VPS ${p.name}] SSH read failed:`, err);
+        return [] as Agent[];
+      }),
+    ),
+  );
+
+  const vpsAgents = results.flat();
+  if (vpsAgents.length > 0) return vpsAgents;
+
+  console.error("[VPS] All profiles returned no agents, using local fallback");
+  return fromLocalDir().catch(() => AGENTS);
 }

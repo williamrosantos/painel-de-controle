@@ -1,32 +1,17 @@
+import fs from "fs";
 import { Client } from "ssh2";
+import type { VpsProfile } from "./config";
 
-interface SshConfig {
+interface SshConnectOpts {
   host: string;
   port: number;
   username: string;
-  password: string;
+  password?: string;
+  privateKey?: Buffer | string;
   readyTimeout: number;
 }
 
-function getConfig(): SshConfig {
-  const host = process.env.VPS_HOST;
-  const username = process.env.VPS_USER;
-  const password = process.env.VPS_PASSWORD;
-
-  if (!host || !username || !password) {
-    throw new Error("VPS_HOST, VPS_USER e VPS_PASSWORD são obrigatórios");
-  }
-
-  return {
-    host,
-    port: parseInt(process.env.VPS_PORT ?? "22", 10),
-    username,
-    password,
-    readyTimeout: parseInt(process.env.VPS_SSH_TIMEOUT ?? "5", 10) * 1000,
-  };
-}
-
-export function sshExec(command: string): Promise<string> {
+function sshRun(command: string, opts: SshConnectOpts): Promise<string> {
   return new Promise((resolve, reject) => {
     const conn = new Client();
     let stdout = "";
@@ -42,9 +27,7 @@ export function sshExec(command: string): Promise<string> {
         stream.on("close", (code: number) => {
           conn.end();
           if (code !== 0) {
-            reject(
-              new Error(`Comando SSH encerrou com código ${code}: ${stderr}`),
-            );
+            reject(new Error(`SSH exit ${code}: ${stderr}`));
           } else {
             resolve(stdout);
           }
@@ -61,8 +44,57 @@ export function sshExec(command: string): Promise<string> {
     });
 
     conn.on("error", reject);
-    conn.connect(getConfig());
+    conn.connect(opts);
   });
+}
+
+/** Execute a command on a specific VPS profile (supports password or key auth). */
+export function sshExecOnProfile(command: string, profile: VpsProfile): Promise<string> {
+  const privateKey = profile.keyPath ? fs.readFileSync(profile.keyPath) : undefined;
+  return sshRun(command, {
+    host: profile.host,
+    port: profile.port,
+    username: profile.user,
+    password: profile.password,
+    privateKey,
+    readyTimeout: profile.timeout,
+  });
+}
+
+export async function sshReadJsonOnProfile<T>(
+  remotePath: string,
+  profile: VpsProfile,
+): Promise<T> {
+  const raw = await sshExecOnProfile(`cat '${remotePath}'`, profile);
+  return JSON.parse(raw) as T;
+}
+
+/** Legacy single-VPS helpers — read from VPS_HOST or VPS_1_HOST env vars. */
+function getLegacyOpts(): SshConnectOpts {
+  const host = process.env.VPS_HOST ?? process.env.VPS_1_HOST;
+  const username = process.env.VPS_USER ?? process.env.VPS_1_USER;
+  const password = process.env.VPS_PASSWORD ?? process.env.VPS_1_PASSWORD;
+
+  if (!host || !username) {
+    throw new Error("VPS_HOST (ou VPS_1_HOST) e VPS_USER são obrigatórios");
+  }
+
+  const keyPath = process.env.VPS_KEY_PATH ?? process.env.VPS_1_KEY_PATH;
+  const privateKey = keyPath ? fs.readFileSync(keyPath) : undefined;
+
+  return {
+    host,
+    port: parseInt(process.env.VPS_PORT ?? process.env.VPS_1_PORT ?? "22", 10),
+    username,
+    password,
+    privateKey,
+    readyTimeout:
+      parseInt(process.env.VPS_SSH_TIMEOUT ?? process.env.VPS_1_SSH_TIMEOUT ?? "5", 10) * 1000,
+  };
+}
+
+export function sshExec(command: string): Promise<string> {
+  return sshRun(command, getLegacyOpts());
 }
 
 export async function sshReadJson<T>(remotePath: string): Promise<T> {
