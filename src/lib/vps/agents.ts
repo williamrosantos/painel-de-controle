@@ -1,29 +1,30 @@
-import path from "path";
-import fs from "fs";
-import { sshExecOnProfile, sshReadJsonOnProfile } from "./ssh";
+import { sshExecOnProfile } from "./ssh";
 import { getVpsProfiles } from "./config";
 import type { VpsProfile } from "./config";
 import { AGENTS } from "@/lib/agents";
-import type { Agent, AgentStatus, Task, TaskStatus } from "@/types";
+import type { Agent, AgentStatus } from "@/types";
 
-interface VpsTask {
-  id: string;
-  title: string;
-  status: TaskStatus;
+interface OcSession {
+  agentId: string;
+  key: string;
+  updatedAt: number;
 }
 
-interface VpsAgent {
-  id: string;
-  name: string;
-  status: AgentStatus;
-  lastActivity: string;
-  description?: string;
-  tasks?: VpsTask[];
+interface OcStatus {
+  runtimeVersion: string;
+  tasks: {
+    active: number;
+    byStatus: { running: number; queued: number };
+    byRuntime: { subagent: number };
+  };
+  sessions: {
+    recent: OcSession[];
+  };
 }
 
-function formatLastActivity(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
+function fromMs(ms: number): string {
+  const diff = Date.now() - ms;
+  const mins = Math.floor(diff / 60_000);
   if (mins < 1) return "agora";
   if (mins < 60) return `há ${mins} minuto${mins !== 1 ? "s" : ""}`;
   const hours = Math.floor(mins / 60);
@@ -32,67 +33,72 @@ function formatLastActivity(iso: string): string {
   return `há ${days} dia${days !== 1 ? "s" : ""}`;
 }
 
-function normalize(raw: VpsAgent): Agent {
-  const tasks: Task[] = (raw.tasks ?? []).map((t) => ({
-    id: t.id,
-    title: t.title,
-    status: t.status,
-    agentId: raw.id,
-    agentName: raw.name,
-  }));
-  return {
-    id: raw.id,
-    name: raw.name,
-    description: raw.description ?? "",
-    status: raw.status,
-    lastActivity: formatLastActivity(raw.lastActivity),
-    avatarInitial: raw.name[0].toUpperCase(),
-    tasks,
-  };
-}
-
-async function fromLocalDir(): Promise<Agent[]> {
-  const dir = process.env.OPENCLAW_DIR ?? "./mock-data/openclaw";
-  const agentsDir = path.resolve(process.cwd(), dir, "agents");
-  const files = fs.readdirSync(agentsDir).filter((f) => f.endsWith(".json"));
-  return files.map((file) => {
-    const raw: VpsAgent = JSON.parse(
-      fs.readFileSync(path.join(agentsDir, file), "utf-8"),
-    );
-    return normalize(raw);
-  });
-}
-
 async function fromVpsProfile(profile: VpsProfile): Promise<Agent[]> {
-  const listing = await sshExecOnProfile(
-    `ls '${profile.openclawDir}/agents/'*.json 2>/dev/null || true`,
+  const raw = await sshExecOnProfile("openclaw status --json", profile);
+  const oc: OcStatus = JSON.parse(raw);
+
+  const agents: Agent[] = [];
+
+  // Thor = agente principal (agentId "main" no OpenClaw)
+  const isActive =
+    (oc.tasks?.byStatus?.running ?? 0) > 0 ||
+    (oc.tasks?.byStatus?.queued ?? 0) > 0;
+  const mainSessions = (oc.sessions?.recent ?? []).filter(
+    (s) => s.agentId === "main",
+  );
+  const latest = mainSessions[0];
+  const thorStatus: AgentStatus = isActive
+    ? "online"
+    : mainSessions.length > 0
+      ? "idle"
+      : "offline";
+
+  agents.push({
+    id: "main",
+    name: "Thor",
+    description: `Agente principal · ${profile.name} · ${oc.runtimeVersion ?? ""}`.trimEnd().replace(/ ·$/, ""),
+    status: thorStatus,
+    lastActivity: latest ? fromMs(latest.updatedAt) : "sem sessões",
+    avatarInitial: "T",
+    tasks: [],
+  });
+
+  // Sentinela = subagente (diretório próprio no workspace)
+  const sentinelaDir = `${profile.openclawDir}/workspace/subagents/sentinela`;
+  const exists = await sshExecOnProfile(
+    `test -d '${sentinelaDir}' && echo yes || echo no`,
     profile,
   );
-  const files = listing.trim().split("\n").filter(Boolean);
-  return Promise.all(
-    files.map((file) => sshReadJsonOnProfile<VpsAgent>(file, profile).then(normalize)),
-  );
+
+  if (exists.trim() === "yes") {
+    const subagentRuns = oc.tasks?.byRuntime?.subagent ?? 0;
+    agents.push({
+      id: "sentinela",
+      name: "Sentinela",
+      description: "Subagente de monitoramento",
+      status: subagentRuns > 0 ? "online" : "idle",
+      lastActivity: subagentRuns > 0 ? "executado recentemente" : "standby",
+      avatarInitial: "S",
+      tasks: [],
+    });
+  }
+
+  return agents;
 }
 
 export async function getAgents(): Promise<Agent[]> {
   const profiles = getVpsProfiles();
-
-  if (profiles.length === 0) {
-    return fromLocalDir().catch(() => AGENTS);
-  }
+  if (profiles.length === 0) return AGENTS;
 
   const results = await Promise.all(
     profiles.map((p) =>
       fromVpsProfile(p).catch((err) => {
-        console.error(`[VPS ${p.name}] SSH read failed:`, err);
+        console.error(`[VPS ${p.name}] getAgents failed:`, err);
         return [] as Agent[];
       }),
     ),
   );
 
-  const vpsAgents = results.flat();
-  if (vpsAgents.length > 0) return vpsAgents;
-
-  console.error("[VPS] All profiles returned no agents, using local fallback");
-  return fromLocalDir().catch(() => AGENTS);
+  const all = results.flat();
+  return all.length > 0 ? all : AGENTS;
 }

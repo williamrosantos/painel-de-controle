@@ -73,10 +73,18 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [x] Fallback mock quando VPS não configurada
 - [x] Link "Chat" no sidebar (ícone `MessageSquare`)
 
-### 2.7 Editor de "Almas"
-- [ ] Tela para editar `SOUL.md` e arquivos de configuração dos agentes
-- [ ] Leitura e escrita via SSH na VPS (usando `sshExecOnProfile`)
-- [ ] Preview do prompt em tempo real
+### 2.7 Editor de "Almas" ✅
+> Concluído em 26/04/2026
+- [x] Tela para editar `SOUL.md` dos agentes via SSH
+- [x] Leitura e escrita via SSH (`sshExecOnProfile`) com encode base64 para caracteres especiais
+- [x] Preview Markdown em tempo real (renderer inline, sem dependências externas)
+- [x] Caminhos corrigidos: Thor (`main`) → `workspace/SOUL.md`, Sentinela → `workspace/subagents/sentinela/SOUL.md`
+- [x] Link "Almas" no sidebar (ícone `Sparkles`)
+
+### 2.8 Dark Mode
+- [ ] Aplicar classes `dark:` do Tailwind nos cards, backgrounds e textos
+- [ ] Toggle claro/escuro na Topbar
+- [ ] `defaultTheme="dark"` no ThemeProvider — tema escuro como padrão
 
 ---
 
