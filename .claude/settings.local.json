@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --version)",
+      "Read(//d//**)",
+      "Bash(find /c /d -name \"node.exe\" -maxdepth 5)",
+      "Bash(export PATH=\"/d/node:$PATH\")",
+      "PowerShell(& \"D:\\\\node\\\\node.exe\" --version; & \"D:\\\\node\\\\npx.cmd\" --version)",
+      "PowerShell(node --version; npx --version)",
+      "PowerShell($nodePath = \\(Get-ItemProperty \"HKLM:\\\\SOFTWARE\\\\Node.js\" -ErrorAction SilentlyContinue\\).InstallPath; if \\(-not $nodePath\\) { $nodePath = \\(Get-ItemProperty \"HKCU:\\\\SOFTWARE\\\\Node.js\" -ErrorAction SilentlyContinue\\).InstallPath }; $nodePath)",
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) -split ';' | Where-Object { $_ -ne \"\" })",
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\) -split ';' | Where-Object { $_ -ne \"\" })",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\",\"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\",\"User\"\\); & node --version; & npx --version)"
+    ]
+  }
+}
