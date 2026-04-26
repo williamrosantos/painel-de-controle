@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mission Control
 
-## Getting Started
+Painel web unificado para gerenciar agentes de IA (Sentinela, Thor, PicoClaw e futuros). Desenvolvido localmente para rodar na VPS KingHost.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, Turbopack)
+- **React 19** + TypeScript
+- **Tailwind CSS v4** (tokens via `@theme` em `globals.css`, sem `tailwind.config.ts`)
+- **next-auth v4** (Credentials provider, senha admin)
+- **@dnd-kit/core + @dnd-kit/sortable** (Kanban drag-and-drop)
+- **Geist** (fontes)
+
+> **Next.js 16:** usa `src/proxy.ts` (não `middleware.ts`). Params de rotas dinâmicas são `Promise<{...}>` — sempre use `await params`.
+
+## Setup local
 
 ```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Configurar variáveis de ambiente
+cp .env.example .env.local
+# Edite .env.local: defina ADMIN_PASSWORD e gere AUTH_SECRET
+openssl rand -base64 32   # cole o resultado em AUTH_SECRET
+
+# 3. Rodar
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# → http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Login: qualquer usuário + senha definida em `ADMIN_PASSWORD`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `ADMIN_PASSWORD` | Sim | Senha do painel |
+| `AUTH_SECRET` | Sim | Segredo NextAuth (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | Sim | URL base (ex: `http://localhost:3000`) |
+| `VPS_HOST` | Não | IP/hostname da VPS |
+| `VPS_USER` | Não | Usuário SSH |
+| `VPS_PASSWORD` | Não | Senha SSH |
+| `VPS_PORT` | Não | Porta SSH (padrão: 22) |
+| `VPS_OPENCLAW_DIR` | Não | Diretório dos agentes na VPS (padrão: `/opt/openclaw`) |
+| `VPS_SSH_TIMEOUT` | Não | Timeout SSH em ms (padrão: 5000) |
+| `OPENCLAW_DIR` | Não | Diretório local dos agentes (padrão: `./mock-data/openclaw`) |
+| `OPENROUTER_API_KEY` | Não | Chave OpenRouter para dashboard de custos |
 
-## Learn More
+Sem `VPS_HOST`, o painel lê os dados de `mock-data/openclaw/` (fallback local).
 
-To learn more about Next.js, take a look at the following resources:
+## Estrutura de dados dos agentes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Cada agente é um arquivo JSON em `mock-data/openclaw/agents/<id>.json`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{
+  "id": "sentinela",
+  "name": "Sentinela",
+  "status": "online",
+  "lastActivity": "2026-04-26T10:00:00Z",
+  "description": "Monitoramento e segurança",
+  "tasks": [
+    { "id": "t1", "title": "Monitorar logs da VPS", "status": "in_progress" },
+    { "id": "t2", "title": "Verificar certificados SSL", "status": "done" }
+  ]
+}
+```
 
-## Deploy on Vercel
+Status de task: `"todo"` | `"in_progress"` | `"done"`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API endpoints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/agents` | Lista todos os agentes (JWT required) |
+| `PATCH` | `/api/agents/[agentId]/tasks/[taskId]` | Atualiza status de uma task (JWT required) |
+| `GET` | `/api/vps` | Métricas da VPS: CPU, RAM, disco (JWT required) |
+| `GET` | `/api/openrouter` | Uso de créditos OpenRouter (JWT required) |
+
+## Design system
+
+Geist/Vercel: fundo branco (`#ffffff`), texto preto (`#171717`), shadow-as-border.
+Ver `project_design.md` para referência completa de cores, tipografia e componentes.

@@ -50,12 +50,16 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [ ] Adicionar novo provider de custo IA: criar adapter em `lib/providers/<nome>.ts`
   implementando `ProviderUsage`, registrar em `lib/providers/index.ts`
 
-### 2.5 Kanban TaskFlow
-- [ ] Tipo `Task` com origem (`agent: "sentinela" | "thor" | "picoclaw"`)
-- [ ] UI Kanban 3 colunas: **A Fazer → Em Andamento → Concluído**
-- [ ] Cards com identificação do agente responsável
-- [ ] Drag-and-drop com `@dnd-kit/core`
-- [ ] Fonte de dados: `tasks.json` via `OPENCLAW_DIR`
+### 2.5 Kanban TaskFlow ✅
+> Concluído em 26/04/2026
+- [x] Tipos `TaskStatus` e `Task` em `src/types/index.ts`; `Agent` agora inclui `tasks: Task[]`
+- [x] `lib/vps/agents.ts` normaliza tasks dos JSONs (agentId + agentName)
+- [x] `lib/vps/tasks.ts` — `updateTaskStatus()` lê/escreve JSON local
+- [x] PATCH `/api/agents/[agentId]/tasks/[taskId]` — persiste status (JWT protegido, `await params` conforme Next.js 16)
+- [x] `@dnd-kit/core` + `@dnd-kit/sortable` para drag-and-drop
+- [x] Kanban em `/dashboard/tasks`: 3 colunas (A fazer / Em andamento / Concluído)
+- [x] Drag entre colunas → atualiza local + PATCH; reordenação dentro da coluna com `arrayMove`
+- [x] Link "Tarefas" no sidebar (ícone `KanbanSquare`)
 
 ### 2.6 Web Chat Integrado
 - [ ] Seletor de agente (Thor / Sentinela / PicoClaw)
@@ -64,7 +68,7 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 
 ### 2.7 Editor de "Almas"
 - [ ] Tela para editar `SOUL.md` e arquivos de configuração dos agentes
-- [ ] Leitura e escrita via SFTP/SSH ou API na VPS
+- [ ] Leitura e escrita via SSH na VPS
 - [ ] Preview do prompt em tempo real
 
 ---

@@ -2,7 +2,13 @@ import path from "path";
 import fs from "fs";
 import { sshExec, sshReadJson } from "./ssh";
 import { AGENTS } from "@/lib/agents";
-import type { Agent, AgentStatus } from "@/types";
+import type { Agent, AgentStatus, Task, TaskStatus } from "@/types";
+
+interface VpsTask {
+  id: string;
+  title: string;
+  status: TaskStatus;
+}
 
 interface VpsAgent {
   id: string;
@@ -10,6 +16,7 @@ interface VpsAgent {
   status: AgentStatus;
   lastActivity: string;
   description?: string;
+  tasks?: VpsTask[];
 }
 
 function formatLastActivity(iso: string): string {
@@ -24,6 +31,13 @@ function formatLastActivity(iso: string): string {
 }
 
 function normalize(raw: VpsAgent): Agent {
+  const tasks: Task[] = (raw.tasks ?? []).map((t) => ({
+    id: t.id,
+    title: t.title,
+    status: t.status,
+    agentId: raw.id,
+    agentName: raw.name,
+  }));
   return {
     id: raw.id,
     name: raw.name,
@@ -31,6 +45,7 @@ function normalize(raw: VpsAgent): Agent {
     status: raw.status,
     lastActivity: formatLastActivity(raw.lastActivity),
     avatarInitial: raw.name[0].toUpperCase(),
+    tasks,
   };
 }
 

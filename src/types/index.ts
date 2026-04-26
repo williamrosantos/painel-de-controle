@@ -2,6 +2,16 @@ export type AgentId = string;
 
 export type AgentStatus = "online" | "offline" | "idle" | "error";
 
+export type TaskStatus = "todo" | "in_progress" | "done";
+
+export interface Task {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  agentId: string;
+  agentName: string;
+}
+
 export interface Agent {
   id: AgentId;
   name: string;
@@ -9,6 +19,7 @@ export interface Agent {
   status: AgentStatus;
   lastActivity: string;
   avatarInitial: string;
+  tasks: Task[];
 }
 
 export interface MetricData {
