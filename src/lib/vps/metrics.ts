@@ -1,4 +1,5 @@
-import { sshExec } from "./ssh";
+import { sshExecOnProfile } from "./ssh";
+import { getVpsProfiles } from "./config";
 import type { VpsMetrics } from "@/types";
 
 const METRICS_CMD = [
@@ -10,11 +11,10 @@ const METRICS_CMD = [
 ].join("; ");
 
 export async function getVpsMetrics(): Promise<VpsMetrics> {
-  if (!process.env.VPS_HOST || !process.env.VPS_USER) {
-    throw new Error("VPS_HOST not configured");
-  }
+  const profiles = getVpsProfiles();
+  if (profiles.length === 0) throw new Error("VPS not configured");
 
-  const output = await sshExec(METRICS_CMD);
+  const output = await sshExecOnProfile(METRICS_CMD, profiles[0]);
   const lines = output.trim().split("\n");
 
   const [idle1, total1] = lines[0].trim().split(/\s+/).map(Number);

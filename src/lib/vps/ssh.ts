@@ -109,7 +109,9 @@ function getLegacyOpts(): SshConnectOpts {
 }
 
 export function sshExec(command: string): Promise<string> {
-  return sshRun(command, getLegacyOpts());
+  const opts = getLegacyOpts();
+  if (isLocalHost(opts.host)) return localRun(command);
+  return sshRun(command, opts);
 }
 
 export async function sshReadJson<T>(remotePath: string): Promise<T> {
