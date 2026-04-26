@@ -6,6 +6,10 @@ import type { Agent, ChatMessage, Conversation } from "@/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+function uid(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+
 interface ChatWindowProps {
   agents: Agent[];
 }
@@ -15,18 +19,12 @@ export function ChatWindow({ agents }: ChatWindowProps) {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const conversationIdRef = useRef<string>("");
+  const conversationIdRef = useRef<string>(uid());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const selectedAgent = agents.find((a) => a.id === selectedAgentId);
   const messages = conversation?.messages ?? [];
-
-  useEffect(() => {
-    if (!conversationIdRef.current) {
-      conversationIdRef.current = crypto.randomUUID();
-    }
-  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -35,7 +33,7 @@ export function ChatWindow({ agents }: ChatWindowProps) {
   function handleAgentChange(agentId: string) {
     setSelectedAgentId(agentId);
     setConversation(null);
-    conversationIdRef.current = crypto.randomUUID();
+    conversationIdRef.current = uid();
   }
 
   const handleSend = useCallback(async () => {
@@ -49,7 +47,7 @@ export function ChatWindow({ agents }: ChatWindowProps) {
       textareaRef.current.style.height = "auto";
     }
 
-    const tempId = crypto.randomUUID();
+    const tempId = uid();
     const tempUserMsg: ChatMessage = {
       id: tempId,
       role: "user",
