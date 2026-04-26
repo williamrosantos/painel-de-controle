@@ -1,6 +1,20 @@
 import fs from "fs";
+import { exec as childExec } from "child_process";
 import { Client } from "ssh2";
 import type { VpsProfile } from "./config";
+
+function isLocalHost(host: string): boolean {
+  return host === "127.0.0.1" || host === "::1" || host === "localhost";
+}
+
+function localRun(command: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    childExec(command, { shell: "/bin/sh" }, (error, stdout, stderr) => {
+      if (error) return reject(new Error(`Local exit ${error.code}: ${stderr}`));
+      resolve(stdout);
+    });
+  });
+}
 
 interface SshConnectOpts {
   host: string;
@@ -50,6 +64,7 @@ function sshRun(command: string, opts: SshConnectOpts): Promise<string> {
 
 /** Execute a command on a specific VPS profile (supports password or key auth). */
 export function sshExecOnProfile(command: string, profile: VpsProfile): Promise<string> {
+  if (isLocalHost(profile.host)) return localRun(command);
   const privateKey = profile.keyPath ? fs.readFileSync(profile.keyPath) : undefined;
   return sshRun(command, {
     host: profile.host,
