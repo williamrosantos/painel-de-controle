@@ -65,7 +65,7 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 
 ### 2.6 Web Chat Integrado ✅
 > Concluído em 26/04/2026
-- [x] Seletor de agente (Thor / Sentinela / PicoClaw)
+- [x] Seletor de agente
 - [x] Componente de chat em tempo real no painel
 - [x] Roteamento multi-VPS: PicoClaw → VPS 2 (Oracle), Thor/Sentinela → VPS 1 (KingHost)
 - [x] Integração com API do OpenClaw via `VPS_N_OPENCLAW_API_URL`
@@ -116,12 +116,17 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [ ] ESLint + Prettier estritos no CI
 - [ ] GitHub Actions: `typecheck` + `build` em cada PR
 
-## 🚀 Deploy na VPS (Fase 2 → 3)
-> Sem Docker — tudo roda nativo via Node.js + PM2
+## 🚀 Deploy na VPS ✅
+> Concluído em 26/04/2026 — KingHost, sem Docker, Node.js 22 + PM2 + Nginx
 
-- [ ] `ecosystem.config.js` na raiz do projeto (app name, script, env vars)
-- [ ] `npm run build` na VPS + `pm2 start ecosystem.config.js`
-- [ ] `pm2 startup` → gera unit systemd para reinício automático no boot
-- [ ] `pm2 save` → persiste lista de processos
-- [ ] Reverse proxy Nginx com TLS (Certbot/Let's Encrypt)
-- [ ] Script de deploy: `git pull && npm ci && npm run build && pm2 reload mission-control`
+- [x] `ecosystem.config.js` na raiz do projeto (app name, script, env vars)
+- [x] `npm run build` na VPS + `pm2 start ecosystem.config.js`
+- [x] `pm2 save` → persiste lista de processos
+- [x] Reverse proxy Nginx (porta 80 → 3000) — sem TLS por ora (aguarda domínio)
+- [x] Script de deploy: `git pull && npm run build && pm2 reload mission-control`
+- [x] Fix: `serverExternalPackages: ["ssh2"]` (Turbopack)
+- [x] Fix: `sshExecOnProfile` usa `child_process` para loopback (sshd bloqueia senha em 127.0.0.1)
+- [x] Fix: `metrics.ts` migrado para `sshExecOnProfile` + `getVpsProfiles()`
+- [x] Fix: `crypto.randomUUID` substituído por `uid()` (incompatível com SSR do Next.js)
+- [ ] TLS — Certbot/Let's Encrypt (aguarda domínio apontado para o IP)
+- [ ] `pm2 startup` → unit systemd para reinício no boot
