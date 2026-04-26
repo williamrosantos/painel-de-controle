@@ -42,13 +42,15 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [x] GET `/api/vps` e GET `/api/openrouter` protegidos por JWT
 - [x] Fallback gracioso quando VPS ou API keys não configurados
 
-### 2.4 Multi-VPS & Multi-provider (planejado)
-> Pré-requisito: ter uma segunda VPS ativa (Oracle Cloud ou similar)
-- [ ] Variáveis numeradas: `VPS_1_*`, `VPS_2_*` com auth por senha ou chave SSH
-- [ ] `vps/config.ts` escaneia env e monta lista de servidores
-- [ ] Dashboard: card compacto por VPS (CPU + RAM + Disco em um card)
-- [ ] Adicionar novo provider de custo IA: criar adapter em `lib/providers/<nome>.ts`
-  implementando `ProviderUsage`, registrar em `lib/providers/index.ts`
+### 2.4 Multi-VPS — Infraestrutura ✅ / Dashboard pendente
+> Infraestrutura concluída em 26/04/2026
+- [x] `lib/vps/config.ts` — `VpsProfile`, `getVpsProfiles()` (escaneia `VPS_1_*`, `VPS_2_*`…), `getVpsForAgent()`
+- [x] `lib/vps/ssh.ts` — `sshExecOnProfile()` suporta auth por senha OU chave SSH (Oracle Cloud)
+- [x] `lib/vps/agents.ts` — carrega de todos os perfis em paralelo
+- [x] `lib/vps/chat.ts` — roteia mensagens para a VPS correta por agente
+- [x] `.env.example` — vars `VPS_1_*` (KingHost/senha) e `VPS_2_*` (Oracle/chave SSH)
+- [ ] Dashboard: card compacto por VPS (CPU + RAM + Disco) — pende segunda VPS ativa
+- [ ] Multi-provider de custo IA: adapter em `lib/providers/<nome>.ts`
 
 ### 2.5 Kanban TaskFlow ✅
 > Concluído em 26/04/2026
@@ -65,14 +67,15 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 > Concluído em 26/04/2026
 - [x] Seletor de agente (Thor / Sentinela / PicoClaw)
 - [x] Componente de chat em tempo real no painel
-- [x] Integração com API do OpenClaw na VPS (`VPS_OPENCLAW_API_URL`)
+- [x] Roteamento multi-VPS: PicoClaw → VPS 2 (Oracle), Thor/Sentinela → VPS 1 (KingHost)
+- [x] Integração com API do OpenClaw via `VPS_N_OPENCLAW_API_URL`
 - [x] Histórico persistido em `{OPENCLAW_DIR}/conversations/`
 - [x] Fallback mock quando VPS não configurada
 - [x] Link "Chat" no sidebar (ícone `MessageSquare`)
 
 ### 2.7 Editor de "Almas"
 - [ ] Tela para editar `SOUL.md` e arquivos de configuração dos agentes
-- [ ] Leitura e escrita via SSH na VPS
+- [ ] Leitura e escrita via SSH na VPS (usando `sshExecOnProfile`)
 - [ ] Preview do prompt em tempo real
 
 ---
@@ -102,6 +105,11 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [ ] GitHub Actions: `typecheck` + `build` em cada PR
 
 ## 🚀 Deploy na VPS (Fase 2 → 3)
-- [ ] Dockerfile multi-stage para o Next.js
-- [ ] `docker-compose.yml` junto ao OpenClaw na VPS
-- [ ] Reverse proxy Caddy ou Nginx com TLS
+> Sem Docker — tudo roda nativo via Node.js + PM2
+
+- [ ] `ecosystem.config.js` na raiz do projeto (app name, script, env vars)
+- [ ] `npm run build` na VPS + `pm2 start ecosystem.config.js`
+- [ ] `pm2 startup` → gera unit systemd para reinício automático no boot
+- [ ] `pm2 save` → persiste lista de processos
+- [ ] Reverse proxy Nginx com TLS (Certbot/Let's Encrypt)
+- [ ] Script de deploy: `git pull && npm ci && npm run build && pm2 reload mission-control`
