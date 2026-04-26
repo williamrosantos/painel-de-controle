@@ -81,10 +81,14 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 - [x] Caminhos corrigidos: Thor (`main`) → `workspace/SOUL.md`, Sentinela → `workspace/subagents/sentinela/SOUL.md`
 - [x] Link "Almas" no sidebar (ícone `Sparkles`)
 
-### 2.8 Dark Mode
-- [ ] Aplicar classes `dark:` do Tailwind nos cards, backgrounds e textos
-- [ ] Toggle claro/escuro na Topbar
-- [ ] `defaultTheme="dark"` no ThemeProvider — tema escuro como padrão
+### 2.8 Dark Mode ✅
+> Concluído em 26/04/2026
+- [x] CSS custom properties sobrescritas em `.dark` — todos os tokens (`canvas`, `ink`, `gray-*`, sombras) adaptam automaticamente sem tocar nos componentes
+- [x] `@custom-variant dark` no Tailwind v4 para suporte a `dark:` classes
+- [x] `dark:` adicionado apenas nos badges com cores hard-coded (status online/idle/error)
+- [x] `ThemeProvider` — persiste preferência em `localStorage`, padrão `dark`
+- [x] Toggle Sun/Moon na Topbar
+- [x] `class="dark"` + `suppressHydrationWarning` no `<html>` — sem flash
 
 ---
 

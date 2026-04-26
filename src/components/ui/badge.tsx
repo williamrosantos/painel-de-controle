@@ -5,11 +5,11 @@ const statusConfig: Record<AgentStatus, { label: string; className: string }> =
   {
     online: {
       label: "Online",
-      className: "bg-[#ebfff3] text-[#007a33]",
+      className: "bg-[#ebfff3] text-[#007a33] dark:bg-[#0a2e18] dark:text-[#4ade80]",
     },
     idle: {
       label: "Inativo",
-      className: "bg-[#fffbeb] text-[#b45309]",
+      className: "bg-[#fffbeb] text-[#b45309] dark:bg-[#2e1800] dark:text-[#fbbf24]",
     },
     offline: {
       label: "Offline",
@@ -17,7 +17,7 @@ const statusConfig: Record<AgentStatus, { label: string; className: string }> =
     },
     error: {
       label: "Erro",
-      className: "bg-[#fff1f0] text-ship",
+      className: "bg-[#fff1f0] text-ship dark:bg-[#2e0808] dark:text-[#f87171]",
     },
   };
 
