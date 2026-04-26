@@ -40,9 +40,7 @@ export default async function DashboardPage() {
 
   const metrics =
     metricsResult.status === "fulfilled" ? metricsResult.value : null;
-  const vpsHint = !process.env.VPS_HOST
-    ? "Configure VPS_HOST para ativar"
-    : undefined;
+  const vpsHint = metrics === null ? "Configure VPS_HOST para ativar" : undefined;
 
   const providers: ProviderUsage[] = [];
   if (openrouterResult.status === "fulfilled") {
