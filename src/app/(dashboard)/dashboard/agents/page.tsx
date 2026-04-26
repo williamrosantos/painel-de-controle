@@ -1,8 +1,9 @@
 import { AgentList } from "@/components/agents/agent-list";
-import { AGENTS } from "@/lib/agents";
+import { getAgents } from "@/lib/vps/agents";
 
-export default function AgentsPage() {
-  const online = AGENTS.filter((a) => a.status === "online").length;
+export default async function AgentsPage() {
+  const agents = await getAgents();
+  const online = agents.filter((a) => a.status === "online").length;
 
   return (
     <div className="mx-auto max-w-[1200px] px-8 py-12">
@@ -11,11 +12,11 @@ export default function AgentsPage() {
           Agentes
         </h1>
         <p className="mt-3 text-base text-gray-600">
-          {online} de {AGENTS.length} agentes online agora.
+          {online} de {agents.length} agentes online agora.
         </p>
       </header>
 
-      <AgentList />
+      <AgentList agents={agents} />
     </div>
   );
 }

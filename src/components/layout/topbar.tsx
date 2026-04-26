@@ -1,8 +1,14 @@
-import { LogOut, Activity } from "lucide-react";
+"use client";
+
+import { Activity, LogOut } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 export function Topbar() {
+  const { data: session } = useSession();
+  const name = session?.user?.name ?? "—";
+
   return (
     <header className="flex h-14 shrink-0 items-center justify-between bg-canvas px-6">
       <div className="flex items-center gap-2">
@@ -14,9 +20,13 @@ export function Topbar() {
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-gray-600">William</span>
+        <span className="text-sm font-medium text-gray-600">{name}</span>
         <Separator className="h-4 w-px border-0 bg-gray-100" />
-        <Button variant="ghost" className="gap-1.5 px-2.5 py-1.5 text-xs">
+        <Button
+          variant="ghost"
+          className="gap-1.5 px-2.5 py-1.5 text-xs"
+          onClick={() => signOut({ callbackUrl: "/login" })}
+        >
           <LogOut size={13} />
           Sair
         </Button>

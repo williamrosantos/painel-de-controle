@@ -22,27 +22,32 @@ Central de Agentes para gerenciar Sentinela, Thor, PicoClaw e futuros subagentes
 ## 🔄 Fase 2 — Gestão & Interação com a VPS
 > Em andamento
 
-### 2.1 Auth completo
-- [ ] Botão "Sair" funcional (`signOut` do NextAuth)
-- [ ] Sessão JWT persistente validada no `proxy.ts`
-- [ ] Redirect pós-login com `callbackUrl`
+### 2.1 Auth completo ✅
+> Concluído em 25/04/2026
+- [x] Botão "Sair" funcional (`signOut` do NextAuth)
+- [x] Sessão JWT persistente validada no `proxy.ts`
+- [x] Redirect pós-login com `callbackUrl`
 
-### 2.2 Ponte VPS → PC ⭐ (desbloqueia tudo abaixo)
-- [ ] Avaliar abordagem: SSH/SFTP (`ssh2-sftp-client`) vs. daemon HTTP na VPS
-- [ ] Implementar `lib/openclaw.ts` com adapter trocável (local hoje, remoto amanhã)
-- [ ] Ler arquivos reais dos agentes a partir do `OPENCLAW_DIR` da VPS
+### 2.2 Ponte VPS → PC ✅
+> Concluído em 25/04/2026
+- [x] Implementar `lib/vps/ssh.ts` com `sshExec` e `sshReadJson` via ssh CLI nativo
+- [x] `lib/vps/agents.ts` com 3 níveis de fallback: VPS → local → memória
+- [x] GET `/api/agents` protegido por JWT
 
-### 2.3 Kanban TaskFlow
+### 2.3 Dashboard de Custos & VPS ✅
+> Concluído em 25/04/2026
+- [x] Métricas de CPU/RAM/Disco da VPS via SSH (`/proc/stat`, `free`, `df`)
+- [x] Gastos de tokens via OpenRouter API (`/api/v1/auth/key`)
+- [x] Dashboard principal com 6 MetricCards (agentes + VPS + OpenRouter)
+- [x] GET `/api/vps` e GET `/api/openrouter` protegidos por JWT
+- [x] Fallback gracioso quando VPS ou API key não configurados
+
+### 2.4 Kanban TaskFlow
 - [ ] Tipo `Task` com origem (`agent: "sentinela" | "thor" | "picoclaw"`)
 - [ ] UI Kanban 3 colunas: **A Fazer → Em Andamento → Concluído**
 - [ ] Cards com identificação do agente responsável
 - [ ] Drag-and-drop com `@dnd-kit/core`
 - [ ] Fonte de dados: `tasks.json` via `OPENCLAW_DIR`
-
-### 2.4 Dashboard de Custos & VPS
-- [ ] Métricas de CPU/RAM da VPS KingHost
-- [ ] Gastos de tokens por agente (via OpenRouter API)
-- [ ] Gráficos de uso ao longo do tempo
 
 ### 2.5 Web Chat Integrado
 - [ ] Seletor de agente (Thor / Sentinela / PicoClaw)
