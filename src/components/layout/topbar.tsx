@@ -1,0 +1,26 @@
+import { LogOut, Activity } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+
+export function Topbar() {
+  return (
+    <header className="flex h-14 shrink-0 items-center justify-between bg-canvas px-6">
+      <div className="flex items-center gap-2">
+        <Activity size={14} className="text-gray-400" />
+        <span className="font-mono text-xs uppercase tracking-wide text-gray-500">
+          VPS Status
+        </span>
+        <span className="font-mono text-xs text-gray-400">— Fase 2</span>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-gray-600">William</span>
+        <Separator className="h-4 w-px border-0 bg-gray-100" />
+        <Button variant="ghost" className="gap-1.5 px-2.5 py-1.5 text-xs">
+          <LogOut size={13} />
+          Sair
+        </Button>
+      </div>
+    </header>
+  );
+}

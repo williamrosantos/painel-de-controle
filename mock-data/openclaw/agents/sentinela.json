@@ -1,0 +1,10 @@
+{
+  "id": "sentinela",
+  "name": "Sentinela",
+  "status": "online",
+  "lastActivity": "2026-04-25T21:00:00Z",
+  "tasks": [
+    { "id": "t1", "title": "Monitorar logs da VPS", "status": "in_progress" },
+    { "id": "t2", "title": "Verificar certificados SSL", "status": "done" }
+  ]
+}
