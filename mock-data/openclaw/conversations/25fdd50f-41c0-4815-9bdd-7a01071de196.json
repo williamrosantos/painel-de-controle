@@ -1,0 +1,21 @@
+{
+  "id": "25fdd50f-41c0-4815-9bdd-7a01071de196",
+  "agentId": "sentinela",
+  "agentName": "Sentinela",
+  "messages": [
+    {
+      "id": "3af22b39-5042-4200-8b17-3ad25713e26a",
+      "role": "user",
+      "content": "Oi",
+      "timestamp": "2026-04-26T12:51:47.160Z"
+    },
+    {
+      "id": "059a50b0-a5e9-43c7-945a-488972ac1ab6",
+      "role": "assistant",
+      "content": "[sentinela — modo simulado] Recebi: \"Oi\"\n\nConfigure VPS_1_OPENCLAW_API_URL para conectar ao agente real.",
+      "timestamp": "2026-04-26T12:51:47.160Z"
+    }
+  ],
+  "createdAt": "2026-04-26T12:51:47.160Z",
+  "updatedAt": "2026-04-26T12:51:47.160Z"
+}

@@ -4,7 +4,15 @@
   "status": "online",
   "lastActivity": "2026-04-25T20:55:00Z",
   "tasks": [
-    { "id": "t3", "title": "Processar webhook Telegram", "status": "in_progress" },
-    { "id": "t4", "title": "Enviar relatório diário", "status": "todo" }
+    {
+      "id": "t3",
+      "title": "Processar webhook Telegram",
+      "status": "in_progress"
+    },
+    {
+      "id": "t4",
+      "title": "Enviar relatório diário",
+      "status": "in_progress"
+    }
   ]
 }

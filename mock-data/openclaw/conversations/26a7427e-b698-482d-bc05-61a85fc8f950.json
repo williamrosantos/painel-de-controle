@@ -1,0 +1,21 @@
+{
+  "id": "26a7427e-b698-482d-bc05-61a85fc8f950",
+  "agentId": "main",
+  "agentName": "Thor",
+  "messages": [
+    {
+      "id": "bde25abc-d0dd-4571-913a-822dc449717a",
+      "role": "user",
+      "content": "OI",
+      "timestamp": "2026-04-26T12:51:40.831Z"
+    },
+    {
+      "id": "21910d85-084c-4c95-8b02-026e37d65dc6",
+      "role": "assistant",
+      "content": "[main — modo simulado] Recebi: \"OI\"\n\nConfigure VPS_1_OPENCLAW_API_URL para conectar ao agente real.",
+      "timestamp": "2026-04-26T12:51:40.832Z"
+    }
+  ],
+  "createdAt": "2026-04-26T12:51:40.831Z",
+  "updatedAt": "2026-04-26T12:51:40.832Z"
+}
